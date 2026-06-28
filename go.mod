@@ -3,7 +3,7 @@ module github.com/FyshOS/starbreaker
 go 1.19
 
 require (
-	fyne.io/fyne/v2 v2.7.5-0.20260627204512-898abc2d3d41
+	fyne.io/fyne/v2 v2.8.0-rc1
 	github.com/ebitengine/oto/v3 v3.3.3
 )
 

@@ -13,10 +13,10 @@ import (
 // The fragment body is shared verbatim between the desktop (OpenGL core,
 // #version 110) and the mobile/web (OpenGL ES, #version 100) targets; only the
 // version/precision header differs. It follows Fyne's vector-shader contract:
-// frame_size, rect_coords (x1,x2,y1,y2) and time are supplied by the painter.
+// frame, bounds (x1,y1,x2,y2) and time are supplied by the painter.
 const neonFragBody = `
-uniform vec2 frame_size;
-uniform vec4 rect_coords;
+uniform vec2 frame;
+uniform vec4 bounds;
 uniform float time;
 
 float hash21(vec2 p) {
@@ -55,8 +55,8 @@ float fbm(vec2 p) {
 void main() {
     // Object-local pixel coords with a top-left origin (+y down), matching the
     // built-in vector shaders, then normalised to 0..1 across the object.
-    vec2 fragXY = vec2(gl_FragCoord.x, frame_size.y - gl_FragCoord.y) - rect_coords.xz;
-    vec2 size = vec2(rect_coords.y - rect_coords.x, rect_coords.w - rect_coords.z);
+    vec2 fragXY = vec2(gl_FragCoord.x, frame.y - gl_FragCoord.y) - bounds.xy;
+    vec2 size = vec2(bounds.z - bounds.x, bounds.w - bounds.y);
     vec2 uv = fragXY / max(size, vec2(1.0));
     float aspect = size.x / max(size.y, 1.0);
     vec2 p = vec2(uv.x * aspect, uv.y);
