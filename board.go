@@ -9,6 +9,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 )
 
@@ -46,6 +47,9 @@ type Board struct {
 	widget.BaseWidget
 	game     *Game
 	renderer *boardRenderer
+
+	toggleMute func() bool
+	muted      func() bool
 }
 
 func NewBoard(g *Game) *Board {
@@ -65,6 +69,9 @@ func (b *Board) CreateRenderer() fyne.WidgetRenderer {
 
 	r.score = newText(colText, fyne.TextAlignLeading, true)
 	r.wave = newText(colDim, fyne.TextAlignCenter, true)
+	r.muteIcon = canvas.NewImageFromResource(theme.VolumeMuteIcon())
+	r.muteIcon.FillMode = canvas.ImageFillContain
+	r.muteIcon.Hide()
 	r.title = newText(colText, fyne.TextAlignCenter, true)
 	r.subtitle = []*canvas.Text{
 		newText(colDim, fyne.TextAlignCenter, false),
@@ -101,6 +108,11 @@ func (b *Board) TypedKey(e *fyne.KeyEvent) {
 		b.game.TogglePause()
 	case fyne.KeyR:
 		b.game.StartGame()
+	case fyne.KeyM:
+		if b.toggleMute != nil {
+			b.toggleMute()
+			b.Refresh() // update the HUD indicator immediately
+		}
 	}
 }
 
@@ -152,6 +164,7 @@ type boardRenderer struct {
 	overlay  *canvas.Rectangle
 	score    *canvas.Text
 	wave     *canvas.Text
+	muteIcon *canvas.Image // theme volume icon, swapped on mute state
 	title    *canvas.Text
 	subtitle []*canvas.Text // one entry per rendered line (canvas.Text is single-line)
 }
@@ -173,7 +186,7 @@ func (r *boardRenderer) Destroy() {
 }
 
 func (r *boardRenderer) Objects() []fyne.CanvasObject {
-	objs := []fyne.CanvasObject{r.bg, r.entities, r.score, r.wave, r.overlay, r.title}
+	objs := []fyne.CanvasObject{r.bg, r.entities, r.score, r.wave, r.muteIcon, r.overlay, r.title}
 	for _, t := range r.subtitle {
 		objs = append(objs, t)
 	}
@@ -335,6 +348,17 @@ func (r *boardRenderer) refreshHUD() {
 	r.wave.TextSize = hud
 	r.wave.Resize(fyne.NewSize(g.w, hud*1.4))
 	r.wave.Move(fyne.NewPos(0, g.h*0.035))
+
+	// A bottom-right glyph appears only while sound is muted (toggled with M).
+	if r.board.muted != nil && r.board.muted() {
+		icon := g.h * 0.045
+		r.muteIcon.Resize(fyne.NewSize(icon, icon))
+		r.muteIcon.Move(fyne.NewPos(g.w-icon*1.4, g.h-icon*1.4))
+		r.muteIcon.Show()
+	} else {
+		r.muteIcon.Hide()
+	}
+	r.muteIcon.Refresh()
 }
 
 // refreshBanner shows the centre-screen prompt for the current state.

@@ -27,11 +27,31 @@ const (
 type soundPlayer struct {
 	ctx     *oto.Context
 	enabled bool
+	muted   bool // when true, Play is a no-op (toggled by the player, persisted)
 	pcm     map[Sound][]byte
 
 	mu     sync.Mutex
 	active []*oto.Player
 }
+
+// SetMuted silences (or unsilences) all effects.
+func (sp *soundPlayer) SetMuted(m bool) {
+	if sp != nil {
+		sp.muted = m
+	}
+}
+
+// ToggleMuted flips the mute state and reports the new value.
+func (sp *soundPlayer) ToggleMuted() bool {
+	if sp == nil {
+		return false
+	}
+	sp.muted = !sp.muted
+	return sp.muted
+}
+
+// IsMuted reports whether effects are currently silenced.
+func (sp *soundPlayer) IsMuted() bool { return sp != nil && sp.muted }
 
 // newSoundPlayer opens the audio device and pre-renders every effect. It returns
 // a usable (possibly disabled) player and never an error — silence is an
@@ -62,7 +82,7 @@ func newSoundPlayer() *soundPlayer {
 
 // Play renders the requested effect. Safe to call from any goroutine.
 func (sp *soundPlayer) Play(s Sound) {
-	if sp == nil || !sp.enabled {
+	if sp == nil || !sp.enabled || sp.muted {
 		return
 	}
 	buf, ok := sp.pcm[s]

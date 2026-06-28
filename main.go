@@ -13,6 +13,7 @@
 //	H / ↓          hyperspace (random jump)
 //	P              pause / resume
 //	R              restart
+//	M              mute / unmute (remembered between runs)
 //
 // Play also pauses automatically whenever the app leaves the foreground.
 package main
@@ -34,8 +35,19 @@ func main() {
 	w.SetPadded(false)
 
 	game := NewGame()
-	game.onSound = newSoundPlayer().Play
+	sound := newSoundPlayer()
+	// Restore the saved mute preference, then expose toggling it (persisting the
+	// new value) and querying it to the board for the M key and HUD indicator.
+	sound.SetMuted(a.Preferences().Bool("sound.mute"))
+	game.onSound = sound.Play
+
 	board := NewBoard(game)
+	board.muted = sound.IsMuted
+	board.toggleMute = func() bool {
+		m := sound.ToggleMuted()
+		a.Preferences().SetBool("sound.mute", m)
+		return m
+	}
 	w.SetContent(container.NewStack(board))
 	w.Resize(fyne.NewSize(560, 560))
 
