@@ -1,0 +1,12 @@
+[Details]
+Icon = "Icon.png"
+Name = "Starbreaker"
+ID = "com.fyshos.starbreaker"
+Version = "0.0.1"
+Build = 1
+
+[Migrations]
+fyneDo = true
+
+[LinuxAndBSD]
+Categories = ["Game"]
