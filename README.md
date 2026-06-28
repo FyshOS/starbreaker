@@ -18,6 +18,10 @@ Starbreaker is a demo of two new Fyne canvas primitives:
   `canvas.NewShaderAnimation`. Desktop OpenGL and OpenGL ES/mobile/web sources are
   both supplied.
 
+## Screenshot
+
+![](img/screenshot.png)
+
 ## Play
 
 ```sh
@@ -41,6 +45,7 @@ go build -o starbreaker .
 | `H` / `↓` | Hyperspace — jump to a random spot (no protection!) |
 | `P` | Pause / resume |
 | `R` | Restart |
+| `M` | Mute / unmute (remembered between runs) |
 
 A tap or click also starts the game and fires.
 
